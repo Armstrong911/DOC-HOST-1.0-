@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Contractor Dropbox — {{ strata.name }}{% endblock %}
+{% block content %}
+<div class="breadcrumb"><a href="/">Dashboard</a> / {{ strata.name }}</div>
+<h1>Secure Contractor Dropbox</h1>
+<p style="color:#888; font-size:.85rem; margin-bottom:24px;">{{ strata.name }} · {{ strata.plan_number }}</p>
+
+<div class="card" style="border-color:#000; margin-bottom:20px;">
+  <p style="font-size:.78rem; text-transform:uppercase; font-weight:700; letter-spacing:.06em; margin-bottom:6px;">Compliance Notice</p>
+  <p style="font-size:.85rem; line-height:1.6;">This is a write-only submission portal. Once uploaded you cannot view, list, or download files. Under BC Strata records guidelines, all files submitted here will be automatically deleted after 45 days.</p>
+</div>
+
+<div class="card">
+  <h2 style="margin-top:0;">Submit Files</h2>
+  <form method="POST" action="" enctype="multipart/form-data" id="dropForm">
+    <div class="form-row">
+      <label>Destination Folder</label>
+      <select name="folder_id_select" id="folderSelect" required>
+        <option value="">— Select destination —</option>
+        {% for f in folders %}
+        <option value="{{ f.id }}">{{ f.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="form-row"><label>Document Title (optional)</label><input type="text" name="title" placeholder="Leave blank to use filename"/></div>
+    <div class="form-row"><label>File</label><input type="file" name="file" required/></div>
+    <button type="submit" class="btn" style="width:100%; text-align:center; padding:12px;" id="submitBtn">Submit File</button>
+  </form>
+</div>
+
+<script>
+document.getElementById('dropForm').addEventListener('submit', function(e) {
+  var sel = document.getElementById('folderSelect').value;
+  if (!sel) { e.preventDefault(); alert('Please select a destination folder.'); return; }
+  this.action = '/strata/{{ strata.id }}/folder/' + sel + '/upload';
+  document.getElementById('submitBtn').textContent = 'Uploading…';
+  document.getElementById('submitBtn').disabled = true;
+});
+</script>
+{% endblock %}

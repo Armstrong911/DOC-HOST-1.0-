@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Audit Log — Hutton Portal{% endblock %}
+{% block content %}
+<h1>Audit Log</h1>
+<p style="color:#888; font-size:.85rem; margin-bottom:24px;">Last 200 system events</p>
+<div class="card" style="padding:0">
+  <table>
+    <tr><th>Time</th><th>User</th><th>Action</th><th>Entity</th><th>Details</th></tr>
+    {% for log in logs %}
+    <tr>
+      <td style="font-size:.75rem; color:#888; white-space:nowrap;">{{ log.created_at.strftime('%b %d %H:%M') }}</td>
+      <td style="font-size:.8rem;">{{ log.user_id or 'System' }}</td>
+      <td style="font-size:.78rem; font-family:monospace; color:#555;">{{ log.action }}</td>
+      <td style="font-size:.78rem; color:#888;">{{ log.entity_type }}{% if log.entity_id %} #{{ log.entity_id[:8] }}{% endif %}</td>
+      <td style="font-size:.8rem; color:#555; max-width:300px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;" title="{{ log.details }}">{{ log.details or '—' }}</td>
+    </tr>
+    {% else %}
+    <tr><td colspan="5" style="text-align:center; color:#888; padding:20px;">No audit entries.</td></tr>
+    {% endfor %}
+  </table>
+</div>
+{% endblock %}

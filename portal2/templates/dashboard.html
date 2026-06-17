@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — Hutton Portal{% endblock %}
+{% block content %}
+<h1>My Buildings</h1>
+<p style="color:#888; font-size:.88rem; margin-bottom:28px;">{{ current_user.full_name }}</p>
+{% if stratas %}
+  {% for s in stratas %}
+  {% set role = current_user.role_for(s.id) if not current_user.is_super_admin else 'super_admin' %}
+  <a href="/strata/{{ s.id }}" style="text-decoration:none; color:inherit; display:block;">
+    <div class="card" style="display:flex; justify-content:space-between; align-items:center; cursor:pointer; transition:border-color .15s;" onmouseover="this.style.borderColor='#000'" onmouseout="this.style.borderColor='#e5e5e5'">
+      <div>
+        <div style="font-weight:700; font-size:1rem;">{{ s.name }}</div>
+        <div style="font-size:.8rem; color:#888; margin-top:3px;">{{ s.plan_number }}{% if s.address %} · {{ s.address }}{% endif %}</div>
+      </div>
+      <div style="display:flex; align-items:center; gap:12px;">
+        <span class="badge {{ 'purge' if role == 'contractor' else '' }}">{{ role.replace('_',' ') if role else 'viewer' }}</span>
+        <span style="font-size:.8rem; color:#888;">→</span>
+      </div>
+    </div>
+  </a>
+  {% endfor %}
+{% else %}
+  <div class="card"><p style="color:#888;">No buildings assigned. Contact your administrator.</p></div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>{% block title %}Hutton Portal{% endblock %}</title>
+  <link href="https://fonts.googleapis.com/css2?family=PT+Serif:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet"/>
+  <style>
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    html,body{background:#fff;color:#000;font-family:'PT Serif',Georgia,serif;-webkit-font-smoothing:antialiased;min-height:100%;line-height:1.6;letter-spacing:-0.01em}
+    a{color:inherit}
+    /* Nav */
+    nav{border-bottom:1px solid #e5e5e5;height:52px;display:flex;align-items:center;padding:0 28px;position:sticky;top:0;background:#fff;z-index:100;justify-content:space-between}
+    .brand{font-size:.95rem;font-weight:700;text-decoration:none;letter-spacing:.04em}
+    .nav-tabs{display:flex;gap:2px}
+    .nav-tabs a{font-size:.82rem;color:#555;text-decoration:none;padding:6px 14px;border-radius:2px;transition:background .12s,color .12s}
+    .nav-tabs a:hover{background:#f5f5f5;color:#000}
+    .nav-tabs a.active{background:#000;color:#fff}
+    .nav-right{display:flex;gap:16px;align-items:center;font-size:.82rem;color:#555}
+    .nav-right a{text-decoration:none;color:#555}
+    .nav-right a:hover{color:#000}
+    /* Layout */
+    .container{max-width:960px;margin:0 auto;padding:40px 24px 80px}
+    h1{font-size:clamp(1.5rem,4vw,2rem);font-weight:700;margin-bottom:4px;letter-spacing:-.02em}
+    h2{font-size:1.05rem;font-weight:700;margin:28px 0 12px;letter-spacing:-.01em}
+    h3{font-size:.95rem;font-weight:700;margin:20px 0 8px}
+    /* Cards */
+    .card{background:#fff;border:1px solid #e5e5e5;padding:24px;margin-bottom:12px}
+    /* Buttons */
+    .btn{display:inline-block;background:#000;color:#fff;font-family:'PT Serif',Georgia,serif;font-size:.82rem;padding:9px 22px;border:1px solid #000;cursor:pointer;text-decoration:none;transition:background .12s;border-radius:2px}
+    .btn:hover{background:#222}
+    .btn.outline{background:#fff;color:#000}
+    .btn.outline:hover{background:#f5f5f5}
+    .btn.danger{background:#c0392b;border-color:#c0392b}
+    .btn.sm{padding:5px 14px;font-size:.75rem}
+    /* Forms */
+    .form-row{margin-bottom:20px}
+    .form-row label{display:block;font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:#888;margin-bottom:6px}
+    .form-row input,.form-row select,.form-row textarea{width:100%;background:#fff;border:1px solid #000;padding:9px 12px;font-family:'PT Serif',Georgia,serif;font-size:.95rem;color:#000;outline:none;border-radius:2px}
+    .form-row input:focus,.form-row select:focus,.form-row textarea:focus{box-shadow:0 0 0 2px rgba(0,0,0,.15)}
+    .form-row textarea{resize:vertical;min-height:80px}
+    /* Tables */
+    table{width:100%;border-collapse:collapse;font-size:.88rem}
+    th{text-align:left;font-size:.71rem;letter-spacing:.08em;text-transform:uppercase;color:#888;padding:8px 12px;border-bottom:1px solid #e5e5e5}
+    td{padding:11px 12px;border-bottom:1px solid #f0f0f0;vertical-align:middle}
+    tr:last-child td{border-bottom:none}
+    /* Tab bar (in-page) */
+    .tab-bar{display:flex;gap:0;margin-bottom:28px;border-bottom:1px solid #e5e5e5}
+    .tab-bar a{font-size:.85rem;padding:10px 20px;text-decoration:none;color:#888;border-bottom:2px solid transparent;margin-bottom:-1px;transition:color .12s,border-color .12s}
+    .tab-bar a:hover{color:#000}
+    .tab-bar a.active{color:#000;font-weight:700;border-bottom:2px solid #000}
+    /* Breadcrumb */
+    .breadcrumb{font-size:.8rem;color:#888;margin-bottom:20px}
+    .breadcrumb a{color:#888;text-decoration:none}
+    .breadcrumb a:hover{color:#000}
+    /* Badge */
+    .badge{display:inline-block;font-size:.68rem;padding:2px 9px;border:1px solid #e5e5e5;border-radius:2px;text-transform:uppercase;letter-spacing:.06em;color:#555}
+    .badge.purge{background:#fff8f0;border-color:#f0c080;color:#a06000}
+    /* Flash */
+    .flash{border:1px solid #000;padding:12px 18px;margin-bottom:20px;font-size:.88rem}
+    .flash.error{border-color:#c0392b;color:#c0392b}
+    /* Folder tree */
+    .folder-item{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid #f0f0f0}
+    .folder-item:last-child{border-bottom:none}
+    .folder-icon{margin-right:8px;opacity:.5}
+    @media(max-width:600px){nav .nav-tabs{display:none}.container{padding:24px 16px 60px}.card{padding:16px}}
+  </style>
+</head>
+<body>
+<nav>
+  <a class="brand" href="/">Hutton</a>
+  {% if current_user.is_authenticated %}
+  <div class="nav-tabs">
+    <a href="/" class="{{ 'active' if request.path == '/' else '' }}">Dashboard</a>
+    {% if current_user.is_super_admin %}
+    <a href="/admin" class="{{ 'active' if request.path.startswith('/admin') else '' }}">Admin</a>
+    <a href="/admin/audit" class="{{ 'active' if request.path == '/admin/audit' else '' }}">Audit Log</a>
+    {% endif %}
+  </div>
+  <div class="nav-right">
+    <span>{{ current_user.full_name }}</span>
+    <a href="/logout">Sign out</a>
+  </div>
+  {% endif %}
+</nav>
+<div class="container">
+  {% with msgs = get_flashed_messages() %}
+  {% if msgs %}{% for m in msgs %}<div class="flash">{{ m }}</div>{% endfor %}{% endif %}
+  {% endwith %}
+  {% block content %}{% endblock %}
+</div>
+</body>
+</html>

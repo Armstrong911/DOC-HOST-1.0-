@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Sign In — Hutton Portal{% endblock %}
+{% block content %}
+<div style="max-width:400px; margin:60px auto">
+  <h1 style="margin-bottom:4px;">Hutton Portal</h1>
+  <p style="color:#888; font-size:.88rem; margin-bottom:32px;">Strata Document Management</p>
+  {% with msgs = get_flashed_messages() %}
+  {% if msgs %}{% for m in msgs %}<div class="flash error">{{ m }}</div>{% endfor %}{% endif %}
+  {% endwith %}
+  <form method="POST" action="/login">
+    <div class="form-row"><label>Email</label><input type="email" name="email" required autofocus/></div>
+    <div class="form-row"><label>Password</label><input type="password" name="password" required/></div>
+    <button type="submit" class="btn" style="width:100%; text-align:center; padding:12px;">Sign In</button>
+  </form>
+  <p style="font-size:.75rem; color:#aaa; margin-top:28px; line-height:1.5;">
+    Your email address is used to notify you when work is being performed in your building, including window cleaning, roof inspections, and similar activities. Files in contractor submission folders are automatically deleted after 45 days per BC Strata Property Act retention guidelines.
+  </p>
+</div>
+{% endblock %}

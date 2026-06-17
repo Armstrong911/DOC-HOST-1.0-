@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}{{ folder.name }} — Hutton Portal{% endblock %}
+{% block content %}
+<div class="breadcrumb">
+  <a href="/">Dashboard</a> /
+  <a href="/strata/{{ strata.id }}">{{ strata.name }}</a> /
+  {% if folder.parent %}<a href="/strata/{{ strata.id }}/folder/{{ folder.parent.id }}">{{ folder.parent.name }}</a> / {% endif %}
+  {{ folder.name }}
+</div>
+<div style="display:flex; align-items:flex-start; justify-content:space-between; margin-bottom:24px; gap:12px; flex-wrap:wrap;">
+  <div>
+    <h1>{{ folder.name }}</h1>
+    {% if folder.requires_45day_purge %}
+    <p style="font-size:.8rem; color:#a06000; margin-top:4px;">⚠ Files in this folder are automatically deleted after 45 days.</p>
+    {% endif %}
+  </div>
+</div>
+
+{% if subfolders %}
+<h2>Subfolders</h2>
+<div class="card" style="padding:0 20px">
+  {% for sub in subfolders %}
+  <div class="folder-item">
+    <a href="/strata/{{ strata.id }}/folder/{{ sub.id }}" style="display:flex; align-items:center; gap:8px; text-decoration:none; color:#000; flex:1;">
+      <span style="opacity:.35;">📂</span> {{ sub.name }}
+      {% if sub.requires_45day_purge %}<span class="badge purge" style="font-size:.65rem;">45d</span>{% endif %}
+    </a>
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
+
+<h2>Documents</h2>
+{% if docs %}
+<div class="card" style="padding:0">
+  <table>
+    <tr><th>Title</th><th>Uploaded</th><th>Expires</th><th></th></tr>
+    {% for d in docs %}
+    <tr>
+      <td style="font-weight:600;">
+        <a href="/doc/{{ d.id }}/view" target="_blank" style="text-decoration:none; color:#000;">{{ d.title }}</a>
+      </td>
+      <td style="color:#888; font-size:.8rem;">{{ d.created_at.strftime('%b %d, %Y') }}</td>
+      <td style="font-size:.8rem; color:{{ '#c0392b' if d.self_destruct_at else '#888' }};">
+        {{ d.self_destruct_at.strftime('%b %d, %Y') if d.self_destruct_at else '—' }}
+      </td>
+      <td style="text-align:right; white-space:nowrap;">
+        <a href="/doc/{{ d.id }}/download" class="btn outline sm">Download</a>
+        {% if role in ['super_admin','strata_manager'] %}
+        <form method="POST" action="/doc/{{ d.id }}/delete" style="display:inline; margin-left:6px;">
+          <button type="submit" class="btn danger sm" onclick="return confirm('Delete this document?')">Delete</button>
+        </form>
+        {% endif %}
+      </td>
+    </tr>
+    {% endfor %}
+  </table>
+</div>
+{% else %}
+<p style="color:#888; font-size:.88rem; margin-bottom:16px;">No documents in this folder yet.</p>
+{% endif %}
+
+{% if role in ['super_admin','strata_manager','council_member'] or (role == 'contractor' and folder.requires_45day_purge) %}
+<div class="card" style="margin-top:8px;">
+  <h2 style="margin-top:0;">Upload Document</h2>
+  <form method="POST" action="/strata/{{ strata.id }}/folder/{{ folder.id }}/upload" enctype="multipart/form-data">
+    <div class="form-row"><label>Title (optional)</label><input type="text" name="title" placeholder="Leave blank to use filename"/></div>
+    <div class="form-row"><label>File (PDF, Word, Excel, Image — max 50MB)</label><input type="file" name="file" required/></div>
+    <button type="submit" class="btn">Upload</button>
+  </form>
+</div>
+{% endif %}
+{% endblock %}
